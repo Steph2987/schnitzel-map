@@ -1,24 +1,12 @@
 {
   "expo": {
-    "name": "sydney-train-schnitzels",
+    "name": "Schnitzel Map",
     "slug": "snack-2a76744c-502d-4008-a70d-25075709766c",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png.PNG",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
-    },
-    "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/icon.png.PNG",
-        "backgroundImage": "./assets/icon.png.PNG",
-        "monochromeImage": "./assets/icon.png.PNG"
-      }
-    },
-    "web": {
-      "favicon": "./assets/icon.png.PNG"
     }
   }
 }
