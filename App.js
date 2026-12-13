@@ -73,29 +73,27 @@ const LINE_BY_CODE = LINE_META.reduce((acc, line) => {
   return acc;
 }, {});
 
-// --- 3. ACCESSIBLE CALIBRATED STATIONS (200 STATIONS) ---
+// --- 3. ACCESSIBLE CALIBRATED STATIONS (198 STATIONS) ---
 const RAW_STATIONS = [
   // Blue Mountains Line extending straight west from Emu Plains (1030, 848) at y = 848
   { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 75, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'zig-zag', name: 'Zig Zag', lines: ['BMT'], x: 122, y: 848, labelDy: 20 },
-  { id: 'bell', name: 'Bell', lines: ['BMT'], x: 169, y: 848, labelDy: -16 },
-  { id: 'mount-victoria', name: 'Mount Victoria', lines: ['BMT'], x: 216, y: 848, labelDy: 20 },
-  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 263, y: 848, labelDy: -16 },
-  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 310, y: 848, labelDy: 20 },
-  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 357, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 404, y: 848, labelDy: 20 },
-  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 451, y: 848, labelDy: -16 },
-  { id: 'bullaburra', name: 'Bullaburra', lines: ['BMT'], x: 498, y: 848, labelDy: 20 },
-  { id: 'lawson', name: 'Lawson', lines: ['BMT'], x: 545, y: 848, labelDy: -16 },
-  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 592, y: 848, labelDy: 20 },
-  { id: 'woodford', name: 'Woodford', lines: ['BMT'], x: 639, y: 848, labelDy: -16 },
-  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 686, y: 848, labelDy: 20 },
-  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 733, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'valley-heights', name: 'Valley Heights', lines: ['BMT'], x: 780, y: 848, labelDy: 20 },
-  { id: 'warrimoo', name: 'Warrimoo', lines: ['BMT'], x: 827, y: 848, labelDy: -16 },
-  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 874, y: 848, labelDy: 20 },
-  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 921, y: 848, labelDy: -16 },
-  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 970, y: 848, labelDy: 20 },
+  { id: 'mount-victoria', name: 'Mount Victoria', lines: ['BMT'], x: 128, y: 848, labelDy: 20 },
+  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 181, y: 848, labelDy: -16 },
+  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 234, y: 848, labelDy: 20 },
+  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 287, y: 848, isInterchange: true, labelDy: -16 },
+  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 340, y: 848, labelDy: 20 },
+  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 393, y: 848, labelDy: -16 },
+  { id: 'bullaburra', name: 'Bullaburra', lines: ['BMT'], x: 446, y: 848, labelDy: 20 },
+  { id: 'lawson', name: 'Lawson', lines: ['BMT'], x: 499, y: 848, labelDy: -16 },
+  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 552, y: 848, labelDy: 20 },
+  { id: 'woodford', name: 'Woodford', lines: ['BMT'], x: 605, y: 848, labelDy: -16 },
+  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 658, y: 848, labelDy: 20 },
+  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 711, y: 848, isInterchange: true, labelDy: -16 },
+  { id: 'valley-heights', name: 'Valley Heights', lines: ['BMT'], x: 764, y: 848, labelDy: 20 },
+  { id: 'warrimoo', name: 'Warrimoo', lines: ['BMT'], x: 817, y: 848, labelDy: -16 },
+  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 870, y: 848, labelDy: 20 },
+  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 923, y: 848, labelDy: -16 },
+  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 975, y: 848, labelDy: -16 },
 
   // Western Corridor
   { id: 'emu-plains', name: 'Emu Plains', lines: ['T1', 'BMT'], x: 1030, y: 848, isInterchange: true, labelDy: -16 },
