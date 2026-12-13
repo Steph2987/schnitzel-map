@@ -73,24 +73,29 @@ const LINE_BY_CODE = LINE_META.reduce((acc, line) => {
   return acc;
 }, {});
 
-// --- 3. ACCESSIBLE CALIBRATED STATIONS (195 STATIONS) ---
+// --- 3. ACCESSIBLE CALIBRATED STATIONS (200 STATIONS) ---
 const RAW_STATIONS = [
   // Blue Mountains Line extending straight west from Emu Plains (1030, 848) at y = 848
-  { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 90, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'mount-victoria', name: 'Mount Victoria', lines: ['BMT'], x: 150, y: 848, labelDy: 20 },
-  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 210, y: 848, labelDy: -16 },
-  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 270, y: 848, labelDy: 20 },
-  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 330, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 390, y: 848, labelDy: 20 },
-  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 450, y: 848, labelDy: -16 },
-  { id: 'bullaburra', name: 'Bullaburra', lines: ['BMT'], x: 510, y: 848, labelDy: 20 },
-  { id: 'lawson', name: 'Lawson', lines: ['BMT'], x: 570, y: 848, labelDy: -16 },
-  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 630, y: 848, labelDy: 20 },
-  { id: 'woodford', name: 'Woodford', lines: ['BMT'], x: 690, y: 848, labelDy: -16 },
-  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 750, y: 848, isInterchange: true, labelDy: 20 },
-  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 815, y: 848, labelDy: -16 },
-  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 880, y: 848, labelDy: 20 },
-  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 955, y: 848, labelDy: -16 },
+  { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 75, y: 848, isInterchange: true, labelDy: -16 },
+  { id: 'zig-zag', name: 'Zig Zag', lines: ['BMT'], x: 122, y: 848, labelDy: 20 },
+  { id: 'bell', name: 'Bell', lines: ['BMT'], x: 169, y: 848, labelDy: -16 },
+  { id: 'mount-victoria', name: 'Mount Victoria', lines: ['BMT'], x: 216, y: 848, labelDy: 20 },
+  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 263, y: 848, labelDy: -16 },
+  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 310, y: 848, labelDy: 20 },
+  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 357, y: 848, isInterchange: true, labelDy: -16 },
+  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 404, y: 848, labelDy: 20 },
+  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 451, y: 848, labelDy: -16 },
+  { id: 'bullaburra', name: 'Bullaburra', lines: ['BMT'], x: 498, y: 848, labelDy: 20 },
+  { id: 'lawson', name: 'Lawson', lines: ['BMT'], x: 545, y: 848, labelDy: -16 },
+  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 592, y: 848, labelDy: 20 },
+  { id: 'woodford', name: 'Woodford', lines: ['BMT'], x: 639, y: 848, labelDy: -16 },
+  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 686, y: 848, labelDy: 20 },
+  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 733, y: 848, isInterchange: true, labelDy: -16 },
+  { id: 'valley-heights', name: 'Valley Heights', lines: ['BMT'], x: 780, y: 848, labelDy: 20 },
+  { id: 'warrimoo', name: 'Warrimoo', lines: ['BMT'], x: 827, y: 848, labelDy: -16 },
+  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 874, y: 848, labelDy: 20 },
+  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 921, y: 848, labelDy: -16 },
+  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 970, y: 848, labelDy: 20 },
 
   // Western Corridor
   { id: 'emu-plains', name: 'Emu Plains', lines: ['T1', 'BMT'], x: 1030, y: 848, isInterchange: true, labelDy: -16 },
@@ -310,7 +315,7 @@ const BLUE_MOUNTAINS_LEFT_LINE = {
   id: 'BMT_LEFT',
   name: 'Blue Mountains Line (West)',
   color: '#F4A100',
-  points: '90,848 1030,848',
+  points: '75,848 1030,848',
 };
 
 function getStationColors(lines) {
@@ -1131,17 +1136,16 @@ export default function App() {
                       strokeWidth={isSelected ? 3 : 2.2}
                     />
 
-                    {station.x < 970 && station.y > 800 && station.y < 890 && (
+                    {station.x < 985 && station.y > 800 && station.y < 890 && (
                       <SvgText
                         x={station.x + (station.labelDx ?? 0)}
                         y={station.y + (station.labelDy ?? -14)}
-                        fontSize={12}
+                        fontSize={11}
                         fontWeight="700"
                         fill="#111827"
                         textAnchor="middle"
                       >
                         {station.name}
-                        {count > 0 ? ` (${count})` : ''}
                       </SvgText>
                     )}
 
