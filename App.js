@@ -3021,7 +3021,7 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 7,
   },
-  editBtnText: {
+    editBtnText: {
     color: '#1D4ED8',
     fontSize: 12,
     fontWeight: '700',
