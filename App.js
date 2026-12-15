@@ -431,11 +431,8 @@ export default function App() {
   const [randomPickStation, setRandomPickStation] = useState(null);
   const [statsVisible, setStatsVisible] = useState(false);
 
-  // Expanded stacked place keys inside station logs
   const [expandedPlaceKeys, setExpandedPlaceKeys] = useState({});
 
-  // Stats drilldown views:
-  // null | 'ranked' | 'stations-alpha' | 'visit-counts' | 'line-detail'
   const [statsDrilldown, setStatsDrilldown] = useState(null);
   const [rankedSortOrder, setRankedSortOrder] = useState('desc');
   const [visitSortOrder, setVisitSortOrder] = useState('desc');
@@ -3021,8 +3018,20 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 7,
   },
-    editBtnText: {
+  editBtnText: {
     color: '#1D4ED8',
     fontSize: 12,
     fontWeight: '700',
   },
+  deleteBtn: {
+    backgroundColor: '#FEF2F2',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 7,
+  },
+  deleteBtnText: {
+    color: '#B91C1C',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+});
