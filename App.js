@@ -73,27 +73,21 @@ const LINE_BY_CODE = LINE_META.reduce((acc, line) => {
   return acc;
 }, {});
 
-// --- 3. ACCESSIBLE CALIBRATED STATIONS (198 STATIONS) ---
+// --- 3. ACCESSIBLE CALIBRATED STATIONS ---
 const RAW_STATIONS = [
   // Blue Mountains Line extending straight west from Emu Plains (1030, 848) at y = 848
   { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 75, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'mount-victoria', name: 'Mount Victoria', lines: ['BMT'], x: 128, y: 848, labelDy: 20 },
-  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 181, y: 848, labelDy: -16 },
-  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 234, y: 848, labelDy: 20 },
-  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 287, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 340, y: 848, labelDy: 20 },
-  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 393, y: 848, labelDy: -16 },
-  { id: 'bullaburra', name: 'Bullaburra', lines: ['BMT'], x: 446, y: 848, labelDy: 20 },
-  { id: 'lawson', name: 'Lawson', lines: ['BMT'], x: 499, y: 848, labelDy: -16 },
-  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 552, y: 848, labelDy: 20 },
-  { id: 'woodford', name: 'Woodford', lines: ['BMT'], x: 605, y: 848, labelDy: -16 },
-  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 658, y: 848, labelDy: 20 },
-  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 711, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'valley-heights', name: 'Valley Heights', lines: ['BMT'], x: 764, y: 848, labelDy: 20 },
-  { id: 'warrimoo', name: 'Warrimoo', lines: ['BMT'], x: 817, y: 848, labelDy: -16 },
-  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 870, y: 848, labelDy: 20 },
-  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 923, y: 848, labelDy: -16 },
-  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 975, y: 848, labelDy: -16 },
+  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 150, y: 848, labelDy: -16 },
+  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 225, y: 848, labelDy: 20 },
+  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 300, y: 848, isInterchange: true, labelDy: -16 },
+  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 375, y: 848, labelDy: 20 },
+  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 450, y: 848, labelDy: -16 },
+  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 525, y: 848, labelDy: 20 },
+  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 600, y: 848, labelDy: -16 },
+  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 685, y: 848, isInterchange: true, labelDy: 20 },
+  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 780, y: 848, labelDy: -16 },
+  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 875, y: 848, labelDy: 20 },
+  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 970, y: 848, labelDy: -16 },
 
   // Western Corridor
   { id: 'emu-plains', name: 'Emu Plains', lines: ['T1', 'BMT'], x: 1030, y: 848, isInterchange: true, labelDy: -16 },
@@ -361,6 +355,69 @@ function notifyError(title, message) {
   Alert.alert(title, message);
 }
 
+function formatNominatimAddress(data, fallbackCoords) {
+  const addr = data?.address || {};
+  const streetLine = [addr.house_number, addr.road || addr.pedestrian || addr.footway]
+    .filter(Boolean)
+    .join(' ');
+  const suburbOrCity =
+    addr.suburb || addr.neighbourhood || addr.city || addr.town || addr.village || '';
+  const parts = [
+    data?.name && !streetLine.includes(data.name) ? data.name : null,
+    streetLine || null,
+    suburbOrCity || null,
+    addr.state || null,
+    addr.postcode || null,
+  ].filter(Boolean);
+
+  if (parts.length > 0) {
+    return parts.join(', ');
+  }
+  if (data?.display_name) {
+    return data.display_name;
+  }
+  return fallbackCoords;
+}
+
+function stackLogsByPlace(items) {
+  const map = new Map();
+
+  for (const log of items) {
+    const cleanName = (log.restaurant_name || 'Unknown Venue').trim();
+    const cleanAddr = (log.address || '').trim();
+    const key = `${cleanName.toLowerCase()}||${cleanAddr.toLowerCase()}`;
+
+    if (!map.has(key)) {
+      map.set(key, {
+        key,
+        restaurant_name: cleanName,
+        address: cleanAddr || null,
+        logs: [log],
+      });
+    } else {
+      map.get(key).logs.push(log);
+    }
+  }
+
+  return Array.from(map.values()).map((group) => {
+    const validRatings = group.logs
+      .map((l) => Number(l.rating))
+      .filter((n) => !Number.isNaN(n));
+    const avgRating =
+      validRatings.length > 0
+        ? (
+            validRatings.reduce((sum, n) => sum + n, 0) / validRatings.length
+          ).toFixed(1)
+        : null;
+
+    return {
+      ...group,
+      avgRating,
+      visitCount: group.logs.length,
+    };
+  });
+}
+
 // --- 4. MAIN APP ---
 export default function App() {
   const [showWelcome, setShowWelcome] = useState(true);
@@ -370,11 +427,14 @@ export default function App() {
   const [randomPickStation, setRandomPickStation] = useState(null);
   const [statsVisible, setStatsVisible] = useState(false);
 
+  // Expanded stacked place keys inside station logs
+  const [expandedPlaceKeys, setExpandedPlaceKeys] = useState({});
+
   // Stats drilldown views:
   // null | 'ranked' | 'stations-alpha' | 'visit-counts' | 'line-detail'
   const [statsDrilldown, setStatsDrilldown] = useState(null);
-  const [rankedSortOrder, setRankedSortOrder] = useState('desc'); // 'desc' | 'asc'
-  const [visitSortOrder, setVisitSortOrder] = useState('desc'); // 'desc' (most->least) | 'asc' (least->most)
+  const [rankedSortOrder, setRankedSortOrder] = useState('desc');
+  const [visitSortOrder, setVisitSortOrder] = useState('desc');
   const [selectedLineCode, setSelectedLineCode] = useState(null);
 
   const [zoomLabel, setZoomLabel] = useState(Math.round(INITIAL_SCALE * 100));
@@ -384,8 +444,8 @@ export default function App() {
   const [address, setAddress] = useState('');
   const [fetchingLocation, setFetchingLocation] = useState(false);
   const [ratingText, setRatingText] = useState('8.5');
-  const [easilyAccessible, setEasilyAccessible] = useState(null); // true | false | null
-  const [accessibleToilet, setAccessibleToilet] = useState(null); // true | false | null
+  const [easilyAccessible, setEasilyAccessible] = useState(null);
+  const [accessibleToilet, setAccessibleToilet] = useState(null);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -408,6 +468,13 @@ export default function App() {
     viewportY: 0,
   });
 
+  const togglePlaceStack = (key) => {
+    setExpandedPlaceKeys((prev) => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
   const resetStatsDrilldown = () => {
     setStatsDrilldown(null);
     setSelectedLineCode(null);
@@ -425,11 +492,13 @@ export default function App() {
 
   const openStationModal = (station) => {
     resetFormState();
+    setExpandedPlaceKeys({});
     setSelectedStation(station);
   };
 
   const closeStationModal = () => {
     resetFormState();
+    setExpandedPlaceKeys({});
     setSelectedStation(null);
   };
 
@@ -656,6 +725,24 @@ export default function App() {
     setRandomPickStation(chosen);
   };
 
+  const reverseGeocodeWeb = async (latitude, longitude) => {
+    const fallbackCoords = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+      latitude
+    )}&lon=${encodeURIComponent(longitude)}&addressdetails=1`;
+
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+    if (!response.ok) {
+      return fallbackCoords;
+    }
+    const json = await response.json();
+    return formatNominatimAddress(json, fallbackCoords);
+  };
+
   const handleUseCurrentLocation = async () => {
     setFetchingLocation(true);
     try {
@@ -674,21 +761,31 @@ export default function App() {
       });
 
       const { latitude, longitude } = position.coords;
-      const places = await Location.reverseGeocodeAsync({ latitude, longitude });
+      const fallbackCoords = `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
 
-      if (places && places.length > 0) {
-        const p = places[0];
-        const streetPart = [p.streetNumber, p.street].filter(Boolean).join(' ');
-        const localityPart = [p.city || p.subregion, p.region, p.postalCode]
-          .filter(Boolean)
-          .join(' ');
-        const formatted = [p.name && p.name !== streetPart ? p.name : null, streetPart, localityPart]
-          .filter(Boolean)
-          .join(', ');
-
-        setAddress(formatted || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+      if (Platform.OS === 'web') {
+        const streetAddress = await reverseGeocodeWeb(latitude, longitude);
+        setAddress(streetAddress);
       } else {
-        setAddress(`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`);
+        const places = await Location.reverseGeocodeAsync({ latitude, longitude });
+        if (places && places.length > 0) {
+          const p = places[0];
+          const streetPart = [p.streetNumber, p.street].filter(Boolean).join(' ');
+          const localityPart = [p.city || p.subregion, p.region, p.postalCode]
+            .filter(Boolean)
+            .join(' ');
+          const formatted = [
+            p.name && p.name !== streetPart ? p.name : null,
+            streetPart,
+            localityPart,
+          ]
+            .filter(Boolean)
+            .join(', ');
+
+          setAddress(formatted || (await reverseGeocodeWeb(latitude, longitude)));
+        } else {
+          setAddress(await reverseGeocodeWeb(latitude, longitude));
+        }
       }
     } catch (err) {
       notifyError(
@@ -798,6 +895,10 @@ export default function App() {
     if (!selectedStation) return [];
     return logs.filter((item) => item.station_id === selectedStation.id);
   }, [logs, selectedStation]);
+
+  const stackedStationPlaces = useMemo(() => {
+    return stackLogsByPlace(stationLogs);
+  }, [stationLogs]);
 
   const stationAverage = useMemo(() => {
     if (stationLogs.length === 0) return null;
@@ -2009,105 +2110,142 @@ export default function App() {
                 </View>
 
                 <Text style={styles.sectionTitle}>
-                  Logged Visits ({stationLogs.length})
+                  Logged Places ({stackedStationPlaces.length} • {stationLogs.length} visits)
                 </Text>
 
-                {stationLogs.length === 0 ? (
+                {stackedStationPlaces.length === 0 ? (
                   <Text style={styles.emptyText}>
                     No schnitzels logged at {selectedStation.name} yet. Add the first one above!
                   </Text>
                 ) : (
-                  stationLogs.map((log) => (
-                    <View key={log.id} style={styles.logCard}>
-                      <View style={styles.logTopRow}>
-                        <Text style={styles.logRestaurant}>{log.restaurant_name}</Text>
-                        <View style={styles.ratingBadge}>
-                          <Text style={styles.ratingBadgeText}>{log.rating} / 10</Text>
-                        </View>
-                      </View>
-
-                      {log.address ? (
-                        <Text style={styles.logAddress}>📍 {log.address}</Text>
-                      ) : null}
-
-                      {(typeof log.easily_accessible === 'boolean' ||
-                        typeof log.accessible_toilet === 'boolean') && (
-                        <View style={styles.accessBadgeRow}>
-                          {typeof log.easily_accessible === 'boolean' && (
-                            <View
-                              style={[
-                                styles.accessBadge,
-                                log.easily_accessible
-                                  ? styles.accessBadgeYes
-                                  : styles.accessBadgeNo,
-                              ]}
-                            >
-                              <Text
-                                style={[
-                                  styles.accessBadgeText,
-                                  log.easily_accessible
-                                    ? styles.accessBadgeTextYes
-                                    : styles.accessBadgeTextNo,
-                                ]}
-                              >
-                                Easily Accessible:{' '}
-                                {log.easily_accessible ? 'Yes' : 'No'}
+                  stackedStationPlaces.map((place) => {
+                    const isExpanded = !!expandedPlaceKeys[place.key];
+                    return (
+                      <View key={place.key} style={styles.logCard}>
+                        <Pressable
+                          onPress={() => togglePlaceStack(place.key)}
+                        >
+                          <View style={styles.logTopRow}>
+                            <Text style={styles.logRestaurant}>
+                              {place.restaurant_name}
+                            </Text>
+                            <View style={styles.ratingBadge}>
+                              <Text style={styles.ratingBadgeText}>
+                                {place.avgRating ? `${place.avgRating} / 10` : 'No rating'}
                               </Text>
                             </View>
-                          )}
+                          </View>
 
-                          {typeof log.accessible_toilet === 'boolean' && (
-                            <View
-                              style={[
-                                styles.accessBadge,
-                                log.accessible_toilet
-                                  ? styles.accessBadgeYes
-                                  : styles.accessBadgeNo,
-                              ]}
-                            >
-                              <Text
-                                style={[
-                                  styles.accessBadgeText,
-                                  log.accessible_toilet
-                                    ? styles.accessBadgeTextYes
-                                    : styles.accessBadgeTextNo,
-                                ]}
-                              >
-                                Accessible Toilet:{' '}
-                                {log.accessible_toilet ? 'Yes' : 'No'}
-                              </Text>
-                            </View>
-                          )}
-                        </View>
-                      )}
+                          {place.address ? (
+                            <Text style={styles.logAddress}>📍 {place.address}</Text>
+                          ) : null}
 
-                      {log.notes ? (
-                        <Text style={styles.logNotes}>{log.notes}</Text>
-                      ) : null}
+                          <View style={styles.stackMetaRow}>
+                            <Text style={styles.stackVisitCount}>
+                              {place.visitCount}{' '}
+                              {place.visitCount === 1 ? 'visit' : 'visits'}
+                            </Text>
+                            <Text style={styles.stackExpandHint}>
+                              {isExpanded ? 'Hide individual scores ▲' : 'Show individual scores ▼'}
+                            </Text>
+                          </View>
+                        </Pressable>
 
-                      <View style={styles.logFooterRow}>
-                        <Text style={styles.logDate}>
-                          {new Date(log.created_at).toLocaleDateString('en-AU')}
-                        </Text>
-                        <View style={styles.logActions}>
-                          <Pressable
-                            style={styles.editBtn}
-                            onPress={() => handleStartEditLog(log)}
-                            disabled={saving}
-                          >
-                            <Text style={styles.editBtnText}>Edit</Text>
-                          </Pressable>
-                          <Pressable
-                            style={styles.deleteBtn}
-                            onPress={() => handleDeleteLog(log)}
-                            disabled={saving}
-                          >
-                            <Text style={styles.deleteBtnText}>Delete</Text>
-                          </Pressable>
-                        </View>
+                        {isExpanded && (
+                          <View style={styles.expandedLogsContainer}>
+                            {place.logs.map((log) => (
+                              <View key={log.id} style={styles.nestedLogItem}>
+                                <View style={styles.logTopRow}>
+                                  <Text style={styles.nestedLogDate}>
+                                    {new Date(log.created_at).toLocaleDateString('en-AU')}
+                                  </Text>
+                                  <View style={styles.nestedRatingPill}>
+                                    <Text style={styles.nestedRatingPillText}>
+                                      {log.rating} / 10
+                                    </Text>
+                                  </View>
+                                </View>
+
+                                {(typeof log.easily_accessible === 'boolean' ||
+                                  typeof log.accessible_toilet === 'boolean') && (
+                                  <View style={styles.accessBadgeRow}>
+                                    {typeof log.easily_accessible === 'boolean' && (
+                                      <View
+                                        style={[
+                                          styles.accessBadge,
+                                          log.easily_accessible
+                                            ? styles.accessBadgeYes
+                                            : styles.accessBadgeNo,
+                                        ]}
+                                      >
+                                        <Text
+                                          style={[
+                                            styles.accessBadgeText,
+                                            log.easily_accessible
+                                              ? styles.accessBadgeTextYes
+                                              : styles.accessBadgeTextNo,
+                                          ]}
+                                        >
+                                          Easily Accessible:{' '}
+                                          {log.easily_accessible ? 'Yes' : 'No'}
+                                        </Text>
+                                      </View>
+                                    )}
+
+                                    {typeof log.accessible_toilet === 'boolean' && (
+                                      <View
+                                        style={[
+                                          styles.accessBadge,
+                                          log.accessible_toilet
+                                            ? styles.accessBadgeYes
+                                            : styles.accessBadgeNo,
+                                        ]}
+                                      >
+                                        <Text
+                                          style={[
+                                            styles.accessBadgeText,
+                                            log.accessible_toilet
+                                              ? styles.accessBadgeTextYes
+                                              : styles.accessBadgeTextNo,
+                                          ]}
+                                        >
+                                          Accessible Toilet:{' '}
+                                          {log.accessible_toilet ? 'Yes' : 'No'}
+                                        </Text>
+                                      </View>
+                                    )}
+                                  </View>
+                                )}
+
+                                {log.notes ? (
+                                  <Text style={styles.logNotes}>{log.notes}</Text>
+                                ) : null}
+
+                                <View style={styles.nestedLogFooter}>
+                                  <View style={styles.logActions}>
+                                    <Pressable
+                                      style={styles.editBtn}
+                                      onPress={() => handleStartEditLog(log)}
+                                      disabled={saving}
+                                    >
+                                      <Text style={styles.editBtnText}>Edit</Text>
+                                    </Pressable>
+                                    <Pressable
+                                      style={styles.deleteBtn}
+                                      onPress={() => handleDeleteLog(log)}
+                                      disabled={saving}
+                                    >
+                                      <Text style={styles.deleteBtnText}>Delete</Text>
+                                    </Pressable>
+                                  </View>
+                                </View>
+                              </View>
+                            ))}
+                          </View>
+                        )}
                       </View>
-                    </View>
-                  ))
+                    );
+                  })
                 )}
               </ScrollView>
             </SafeAreaView>
@@ -2764,6 +2902,57 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: '#475569',
     marginTop: 6,
+  },
+  stackMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 10,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+  },
+  stackVisitCount: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#334155',
+  },
+  stackExpandHint: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#005AA3',
+  },
+  expandedLogsContainer: {
+    marginTop: 10,
+    gap: 8,
+  },
+  nestedLogItem: {
+    backgroundColor: '#F8FAFC',
+    borderRadius: 10,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+  },
+  nestedLogDate: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#334155',
+  },
+  nestedRatingPill: {
+    backgroundColor: '#DBEAFE',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  nestedRatingPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1E3A8A',
+  },
+  nestedLogFooter: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: 8,
   },
   accessBadgeRow: {
     flexDirection: 'row',
