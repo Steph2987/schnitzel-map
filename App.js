@@ -3022,4 +3022,7 @@ const styles = StyleSheet.create({
     borderRadius: 7,
   },
   editBtnText: {
-    color: '#1
+    color: '#1D4ED8',
+    fontSize: 12,
+    fontWeight: '700',
+  },
