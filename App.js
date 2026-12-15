@@ -78,18 +78,19 @@ const LINE_BY_CODE = LINE_META.reduce((acc, line) => {
 
 // --- 3. ACCESSIBLE CALIBRATED STATIONS ---
 const RAW_STATIONS = [
-  // Blue Mountains Line extending west from Emu Plains (1030, 848) at y = 848 with tighter spacing for -45° labels
-  { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 350, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 405, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 460, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 515, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 570, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 625, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 680, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 735, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 790, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 845, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
-  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 900, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  // Blue Mountains Line extending west from Emu Plains (1030, 848) at y = 848 with closer spacing & Bathurst at the west end
+  { id: 'bathurst', name: 'Bathurst', lines: ['BMT'], x: 424, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 468, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 512, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 556, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 600, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 644, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 688, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 732, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 776, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 820, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 864, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 908, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
   { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 960, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
 
   // Western Corridor
@@ -310,7 +311,7 @@ const BLUE_MOUNTAINS_LEFT_LINE = {
   id: 'BMT_LEFT',
   name: 'Blue Mountains Line (West)',
   color: '#F4A100',
-  points: '350,848 1030,848',
+  points: '424,848 1030,848',
 };
 
 function getStationColors(lines) {
@@ -3021,19 +3022,4 @@ const styles = StyleSheet.create({
     borderRadius: 7,
   },
   editBtnText: {
-    color: '#1D4ED8',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  deleteBtn: {
-    backgroundColor: '#FEF2F2',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 7,
-  },
-  deleteBtnText: {
-    color: '#B91C1C',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-});
+    color: '#1
