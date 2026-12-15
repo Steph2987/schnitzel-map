@@ -52,6 +52,9 @@ const INITIAL_SCALE = 0.45;
 const INITIAL_TX = -260;
 const INITIAL_TY = -180;
 
+const APP_FONT_FAMILY =
+  'System, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
 // --- 2. OFFICIAL SYDNEY TRAINS / METRO / INTERCITY LINE COLOURS ---
 const LINE_META = [
   { code: 'T1', name: 'North Shore & Western', color: '#F99D1C' },
@@ -75,19 +78,19 @@ const LINE_BY_CODE = LINE_META.reduce((acc, line) => {
 
 // --- 3. ACCESSIBLE CALIBRATED STATIONS ---
 const RAW_STATIONS = [
-  // Blue Mountains Line extending straight west from Emu Plains (1030, 848) at y = 848
-  { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 75, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 150, y: 848, labelDy: -16 },
-  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 225, y: 848, labelDy: 20 },
-  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 300, y: 848, isInterchange: true, labelDy: -16 },
-  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 375, y: 848, labelDy: 20 },
-  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 450, y: 848, labelDy: -16 },
-  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 525, y: 848, labelDy: 20 },
-  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 600, y: 848, labelDy: -16 },
-  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 685, y: 848, isInterchange: true, labelDy: 20 },
-  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 780, y: 848, labelDy: -16 },
-  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 875, y: 848, labelDy: 20 },
-  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 970, y: 848, labelDy: -16 },
+  // Blue Mountains Line extending west from Emu Plains (1030, 848) at y = 848 with tighter spacing for -45° labels
+  { id: 'lithgow', name: 'Lithgow', lines: ['BMT'], x: 350, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'blackheath', name: 'Blackheath', lines: ['BMT'], x: 405, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'medlow-bath', name: 'Medlow Bath', lines: ['BMT'], x: 460, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'katoomba', name: 'Katoomba', lines: ['BMT'], x: 515, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'leura', name: 'Leura', lines: ['BMT'], x: 570, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'wentworth-falls', name: 'Wentworth Falls', lines: ['BMT'], x: 625, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'hazelbrook', name: 'Hazelbrook', lines: ['BMT'], x: 680, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'faulconbridge', name: 'Faulconbridge', lines: ['BMT'], x: 735, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'springwood', name: 'Springwood', lines: ['BMT'], x: 790, y: 848, isInterchange: true, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'blaxland', name: 'Blaxland', lines: ['BMT'], x: 845, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'glenbrook', name: 'Glenbrook', lines: ['BMT'], x: 900, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
+  { id: 'lapstone', name: 'Lapstone', lines: ['BMT'], x: 960, y: 848, labelAngle: -45, labelDx: 4, labelDy: -10 },
 
   // Western Corridor
   { id: 'emu-plains', name: 'Emu Plains', lines: ['T1', 'BMT'], x: 1030, y: 848, isInterchange: true, labelDy: -16 },
@@ -307,7 +310,7 @@ const BLUE_MOUNTAINS_LEFT_LINE = {
   id: 'BMT_LEFT',
   name: 'Blue Mountains Line (West)',
   color: '#F4A100',
-  points: '75,848 1030,848',
+  points: '350,848 1030,848',
 };
 
 function getStationColors(lines) {
@@ -1090,6 +1093,7 @@ export default function App() {
                     y={labelY}
                     fontSize={11}
                     fontWeight={st.done ? '800' : '600'}
+                    fontFamily={APP_FONT_FAMILY}
                     fill={st.done ? '#0F172A' : '#64748B'}
                     textAnchor="middle"
                   >
@@ -1192,6 +1196,11 @@ export default function App() {
                 const baseRadius = station.isInterchange ? 8 : 6;
                 const { primaryColor, colors } = getStationColors(station.lines);
                 const multiLineRadius = baseRadius + 4.5;
+                const isMountainStation =
+                  station.x < 985 && station.y > 800 && station.y < 890;
+                const labelX = station.x + (station.labelDx ?? (isMountainStation ? 4 : 0));
+                const labelY = station.y + (station.labelDy ?? (isMountainStation ? -10 : -14));
+                const labelAngle = station.labelAngle ?? (isMountainStation ? -45 : 0);
 
                 return (
                   <G key={station.id}>
@@ -1235,14 +1244,16 @@ export default function App() {
                       strokeWidth={isSelected ? 3 : 2.2}
                     />
 
-                    {station.x < 985 && station.y > 800 && station.y < 890 && (
+                    {isMountainStation && (
                       <SvgText
-                        x={station.x + (station.labelDx ?? 0)}
-                        y={station.y + (station.labelDy ?? -14)}
-                        fontSize={11}
+                        x={labelX}
+                        y={labelY}
+                        fontSize={12}
                         fontWeight="700"
+                        fontFamily={APP_FONT_FAMILY}
                         fill="#111827"
-                        textAnchor="middle"
+                        textAnchor="start"
+                        transform={`rotate(${labelAngle}, ${labelX}, ${labelY})`}
                       >
                         {station.name}
                       </SvgText>
