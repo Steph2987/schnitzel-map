@@ -7,6 +7,19 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1923f167-cb02-42f1-9545-e45c48423dcb"
+      }
+    },
+    "owner": "ironheart-disability-services",
+    "android": {
+      "package": "com.ironheart.schnitzelmap"
+    },
+    "plugins": [
+      "expo-status-bar",
+      "expo-font"
+    ]
   }
 }
